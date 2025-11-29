@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Healthy Meal Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary-300:#F9C97A;
+      --primary-500:#F4A329;
+      --primary-700:#B45309;
+      --secondary-300:#7EDAD6;
+      --secondary-500:#2BB6B4;
+      --secondary-700:#0F766E;
+      --accent-300:#F49DB8;
+      --accent-500:#E8467B;
+      --accent-700:#A61E4D;
+      --bg:#FFF7F2;
+      --surface:#FFFFFF;
+      --surface-alt:#F5F7FA;
+      --border:#E6E9EF;
+      --text:#1F2937;
+      --text-2:#4B5563;
+      --text-muted:#6B7280;
+      --text-inverse:#FFFFFF;
+      --success:#2F9E44;
+      --warning:#F59F00;
+      --error:#D92D20;
+      --info:#2563EB;
+
+      --radius-card:16px;
+      --radius-pill:9999px;
+      --shadow-card:0 4px 14px rgba(17,24,39,0.08);
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      font-family:"Inter","Nunito",system-ui,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .app-shell {
+      max-width:1200px;
+      margin:0 auto;
+      padding:24px 16px 32px;
+    }
+
+    header {
+      margin-bottom:20px;
+      padding:16px 18px;
+      border-radius:18px;
+      background:linear-gradient(135deg, rgba(244,163,41,0.2), rgba(126,218,214,0.2));
+      border:1px solid rgba(244,163,41,0.3);
+    }
+
+    h1 {
+      font-size:32px;
+      margin:0 0 4px;
+      font-weight:600;
+      color:var(--primary-700);
+    }
+
+    .tagline {
+      font-size:14px;
+      color:var(--text-2);
+      margin:0;
+    }
+
+    .layout {
+      display:grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap:24px;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-card);
+      box-shadow:var(--shadow-card);
+      padding:16px;
+    }
+
+    .left-title {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      gap:8px;
+    }
+
+    h2 {
+      font-size:18px;
+      margin:0;
+      font-weight:600;
+      color:var(--text);
+    }
+
+    .dish-search {
+      width:100%;
+      padding:8px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border);
+      font-size:14px;
+      outline:none;
+      background:var(--surface-alt);
+      color:var(--text);
+      margin-bottom:10px;
+    }
+
+    .dish-search:focus {
+      border-color:var(--secondary-500);
+      box-shadow:0 0 0 2px rgba(43,182,180,0.25);
+    }
+
+    .dish-list {
+      max-height:520px;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .dish-item {
+      padding:10px 12px;
+      margin-bottom:8px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background:var(--surface-alt);
+      font-size:15px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      transition:background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+    }
+
+    .dish-item:hover {
+      background:#eef2ff;
+      border-color:var(--secondary-300);
+      box-shadow:0 2px 8px rgba(17,24,39,0.06);
+      transform:translateY(-1px);
+    }
+
+    .dish-item.active {
+      border-color:var(--primary-500);
+      background:#fffaf0;
+    }
+
+    .dish-name {
+      font-weight:600;
+      color:var(--text);
+    }
+
+    .dish-tags {
+      font-size:12px;
+      color:var(--text-muted);
+    }
+
+    .detail-header { margin-bottom:12px; }
+
+    .detail-title {
+      font-size:20px;
+      font-weight:600;
+      color:var(--text);
+      margin:0 0 4px;
+    }
+
+    .detail-subtitle {
+      font-size:14px;
+      margin:0;
+      color:var(--text-muted);
+    }
+
+    .ingredients-box {
+      background:var(--surface-alt);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      color:var(--text-2);
+      margin-bottom:16px;
+    }
+
+    .ingredients-label {
+      font-weight:600;
+      margin-bottom:4px;
+      font-size:13px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+    }
+
+    .factors-grid {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .factor-row {
+      display:grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap:10px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:12px;
+      background:var(--surface-alt);
+    }
+
+    @media (max-width: 900px) {
+      .factor-row { grid-template-columns: 1fr; }
+    }
+
+    .factor-name {
+      font-size:14px;
+      font-weight:600;
+      color:var(--text);
+      margin-bottom:2px;
+      cursor:help;         /* hint that hover shows something */
+    }
+
+    .factor-desc {
+      font-size:13px;
+      color:var(--text-muted);
+    }
+
+    .factor-slider-wrapper {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .factor-value {
+      font-size:13px;
+      color:var(--text-2);
+    }
+
+    .factor-scale {
+      font-size:11px;
+      color:var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance:none;
+      width:100%;
+      height:4px;
+      border-radius:999px;
+      background:#E5E7EB;
+      outline:none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance:none;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:var(--secondary-500);
+      cursor:pointer;
+      border:2px solid var(--surface);
+      box-shadow:0 0 0 2px rgba(43,182,180,0.2);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:var(--secondary-500);
+      cursor:pointer;
+      border:2px solid var(--surface);
+      box-shadow:0 0 0 2px rgba(43,182,180,0.2);
+    }
+    input[type="range"]::-moz-range-track {
+      height:4px;
+      border-radius:999px;
+      background:#E5E7EB;
+    }
+
+    .actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+      justify-content:flex-end;
+    }
+
+    .btn {
+      border-radius:var(--radius-pill);
+      padding:8px 16px;
+      font-size:14px;
+      font-weight:600;
+      border:1px solid transparent;
+      cursor:pointer;
+      transition:filter 120ms ease, box-shadow 120ms ease, transform 80ms ease, background 150ms ease;
+    }
+
+    .btn-primary {
+      background:var(--primary-700);
+      color:var(--text-inverse);
+      border-color:var(--primary-700);
+    }
+    .btn-primary:hover {
+      filter:brightness(0.95);
+      box-shadow:0 2px 10px rgba(180,83,9,0.4);
+      transform:translateY(-1px);
+    }
+
+    .btn-secondary {
+      background:transparent;
+      color:var(--primary-700);
+      border-color:var(--primary-300);
+    }
+    .btn-secondary:hover {
+      background:rgba(249,201,122,0.18);
+    }
+
+    .summary-card {
+      background:var(--surface-alt);
+      border-radius:12px;
+      padding:10px 12px;
+      margin-bottom:10px;
+      font-size:14px;
+    }
+
+    .summary-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:baseline;
+      margin-bottom:4px;
+    }
+
+    .summary-label {
+      font-weight:600;
+      color:var(--text-2);
+      min-width:110px;
+      cursor:help;
+    }
+
+    .summary-value-strong {
+      font-weight:600;
+      color:var(--secondary-700);
+    }
+
+    .summary-bar {
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      background:#E5E7EB;
+      margin-top:6px;
+      overflow:hidden;
+    }
+
+    .summary-bar-fill {
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg, #D92D20, #F59F00, #2F9E44);
+    }
+
+    .summary-comment {
+      font-size:13px;
+      color:var(--text-muted);
+      margin-top:4px;
+    }
+
+    .comparison-table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+      margin-top:6px;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding:6px 8px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+    }
+
+    .comparison-table th {
+      font-weight:600;
+      color:var(--text-muted);
+      background:rgba(249,201,122,0.18);
+    }
+
+    .badge-status {
+      display:inline-flex;
+      align-items:center;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+    }
+
+    .status-same {
+      background:rgba(47,158,68,0.09);
+      color:var(--success);
+    }
+
+    .status-close {
+      background:rgba(37,99,235,0.08);
+      color:var(--info);
+    }
+
+    .status-medium {
+      background:rgba(245,159,0,0.12);
+      color:var(--warning);
+    }
+
+    .status-far {
+      background:rgba(217,45,32,0.1);
+      color:var(--error);
+    }
+
+    .hint {
+      font-size:12px;
+      color:var(--text-muted);
+      margin-top:4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1 title="Egészséges étel elemző">Healthy Meal Analyzer</h1>
+      <p class="tagline" title="Válassz egy ételt, értékeld 1–7-ig, majd hasonlítsd össze a szakértői pontszámmal!">
+        Choose a dish, rate it on each factor from 1 (very unhealthy) to 7 (very healthy),
+        then click “Check my analysis” to see the expert model and compare.
+      </p>
+    </header>
+
+    <main class="layout">
+      <!-- Left: dishes -->
+      <section class="card">
+        <div class="left-title">
+          <h2 title="Ételek listája">Dishes</h2>
+        </div>
+        <input id="dishSearch" class="dish-search" type="text" placeholder="Search dishes..."
+               title="Keresés az ételek között" />
+        <div id="dishList" class="dish-list"></div>
+      </section>
+
+      <!-- Right: detail -->
+      <section class="card">
+        <div id="detailContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Hungarian translations for factor names
+    const huFactorNames = {
+      F1: "Zöldségek és gyümölcsök",
+      F2: "Teljes kiőrlésű vagy fehér gabona",
+      F3: "Fehérje minősége",
+      F4: "Zsírfajta és mennyiség",
+      F5: "Cukor mennyisége",
+      F6: "Só mennyisége",
+      F7: "Elkészítési mód",
+      F8: "Adag nagysága",
+      F9: "Feldolgozottság foka",
+      F10: "Az étkezés egyensúlya"
+    };
+
+    const factors = [
+      {
+        id: "F1",
+        name: "Vegetables and fruit",
+        shortDesc: "How many vegetables or fruits are in the dish?",
+        scaleHint: "1 = almost none, 7 = lots of veg/fruit"
+      },
+      {
+        id: "F2",
+        name: "Whole vs. white grains",
+        shortDesc: "What kind of bread/pasta/rice is used?",
+        scaleHint: "1 = only white, 7 = only whole-grain"
+      },
+      {
+        id: "F3",
+        name: "Protein quality",
+        shortDesc: "How healthy is the main protein?",
+        scaleHint: "1 = processed meat, 7 = fish/beans etc."
+      },
+      {
+        id: "F4",
+        name: "Fat type and amount",
+        shortDesc: "What kind of fat and how much?",
+        scaleHint: "1 = a lot of unhealthy fat, 7 = little healthy fat"
+      },
+      {
+        id: "F5",
+        name: "Sugar",
+        shortDesc: "How much added sugar is there?",
+        scaleHint: "1 = very sweet, 7 = no added sugar"
+      },
+      {
+        id: "F6",
+        name: "Salt",
+        shortDesc: "How salty is the dish?",
+        scaleHint: "1 = very salty, 7 = low salt"
+      },
+      {
+        id: "F7",
+        name: "Cooking method",
+        shortDesc: "How is the food cooked?",
+        scaleHint: "1 = deep-fried, 7 = steamed/grilled with little fat"
+      },
+      {
+        id: "F8",
+        name: "Portion size",
+        shortDesc: "Is the portion size good for one meal?",
+        scaleHint: "1 = very big, 7 = smaller but still filling"
+      },
+      {
+        id: "F9",
+        name: "Level of processing",
+        shortDesc: "How natural or processed is the dish?",
+        scaleHint: "1 = mostly processed, 7 = fresh and homemade"
+      },
+      {
+        id: "F10",
+        name: "Balance of the meal",
+        shortDesc: "Is the meal balanced (protein + veg + carbs)?",
+        scaleHint: "1 = one group only, 7 = all groups and high in veg"
+      }
+    ];
+
+    const factorWeights = {
+      F1: 1.3,
+      F2: 1.0,
+      F3: 1.0,
+      F4: 1.2,
+      F5: 1.2,
+      F6: 1.0,
+      F7: 1.2,
+      F8: 0.8,
+      F9: 1.1,
+      F10: 1.2
+    };
+    const sumWeights = Object.values(factorWeights).reduce((a,b)=>a+b,0); // 11
+    const maxWeighted = sumWeights * 7; // 77
+
+    const dishes = [
+      {
+        id: 1,
+        name: "Chicken paprikás with nokedli",
+        ingredients: "Chicken, onions, paprika, sour cream, flour dumplings.",
+        expertScores: { F1: 2, F2: 1, F3: 5, F4: 3, F5: 7, F6: 4, F7: 5, F8: 3, F9: 6, F10: 4 }
+      },
+      {
+        id: 2,
+        name: "Gulyás soup (gulyásleves)",
+        ingredients: "Beef, vegetables (carrots, potatoes, celery), paprika, broth.",
+        expertScores: { F1: 5, F2: 4, F3: 4, F4: 5, F5: 7, F6: 4, F7: 6, F8: 5, F9: 6, F10: 6 }
+      },
+      {
+        id: 3,
+        name: "Lecsó (Hungarian pepper stew)",
+        ingredients: "Peppers, tomatoes, onions, paprika, oil; sometimes sausage.",
+        expertScores: { F1: 7, F2: 4, F3: 3, F4: 3, F5: 7, F6: 5, F7: 6, F8: 5, F9: 5, F10: 4 }
+      },
+      {
+        id: 4,
+        name: "Rántott hús + fries",
+        ingredients: "Breaded deep-fried pork or chicken, French fries, salad (optional).",
+        expertScores: { F1: 2, F2: 2, F3: 4, F4: 1, F5: 7, F6: 3, F7: 1, F8: 2, F9: 3, F10: 3 }
+      },
+      {
+        id: 5,
+        name: "Hortobágyi palacsinta",
+        ingredients: "Meat-filled savoury pancake with creamy paprika sauce.",
+        expertScores: { F1: 2, F2: 1, F3: 4, F4: 2, F5: 7, F6: 4, F7: 4, F8: 3, F9: 5, F10: 3 }
+      },
+      {
+        id: 6,
+        name: "Túrós csusza",
+        ingredients: "Pasta with curd cheese, sour cream, sometimes bacon.",
+        expertScores: { F1: 1, F2: 1, F3: 2, F4: 1, F5: 7, F6: 3, F7: 4, F8: 2, F9: 5, F10: 2 }
+      },
+      {
+        id: 7,
+        name: "Halászlé (fish soup)",
+        ingredients: "Fish (usually carp), paprika, onions, tomatoes, broth.",
+        expertScores: { F1: 3, F2: 4, F3: 6, F4: 5, F5: 7, F6: 3, F7: 6, F8: 5, F9: 6, F10: 4 }
+      },
+      {
+        id: 8,
+        name: "Pizza Margherita",
+        ingredients: "Dough, tomato sauce, mozzarella cheese, olive oil, basil.",
+        expertScores: { F1: 3, F2: 2, F3: 3, F4: 3, F5: 5, F6: 3, F7: 6, F8: 3, F9: 4, F10: 3 }
+      },
+      {
+        id: 9,
+        name: "Spaghetti Bolognese",
+        ingredients: "Pasta, minced meat, tomatoes, onions, carrots, oil.",
+        expertScores: { F1: 4, F2: 2, F3: 4, F4: 4, F5: 5, F6: 4, F7: 6, F8: 3, F9: 5, F10: 5 }
+      },
+      {
+        id: 10,
+        name: "Cheeseburger + fries",
+        ingredients: "Beef patty, cheese, bun, salad, sauce, fries.",
+        expertScores: { F1: 2, F2: 1, F3: 3, F4: 1, F5: 3, F6: 2, F7: 2, F8: 2, F9: 2, F10: 3 }
+      },
+      {
+        id: 11,
+        name: "Sushi (salmon maki)",
+        ingredients: "Rice, seaweed, salmon, sometimes avocado or cucumber.",
+        expertScores: { F1: 4, F2: 2, F3: 6, F4: 6, F5: 6, F6: 4, F7: 7, F8: 5, F9: 6, F10: 5 }
+      },
+      {
+        id: 12,
+        name: "Chicken Caesar salad",
+        ingredients: "Lettuce, grilled chicken, croutons, Parmesan, Caesar dressing.",
+        expertScores: { F1: 5, F2: 2, F3: 6, F4: 3, F5: 6, F6: 3, F7: 6, F8: 5, F9: 5, F10: 6 }
+      },
+      {
+        id: 13,
+        name: "Vegetable stir-fry with rice",
+        ingredients: "Mixed vegetables, soy sauce, oil, rice.",
+        expertScores: { F1: 7, F2: 2, F3: 3, F4: 4, F5: 5, F6: 3, F7: 5, F8: 5, F9: 5, F10: 4 }
+      },
+      {
+        id: 14,
+        name: "Grilled chicken with steamed vegetables",
+        ingredients: "Chicken breast, broccoli, carrots, green beans, seasoning.",
+        expertScores: { F1: 7, F2: 4, F3: 7, F4: 6, F5: 7, F6: 6, F7: 7, F8: 6, F9: 7, F10: 6 }
+      },
+      {
+        id: 15,
+        name: "Quinoa bowl with vegetables and chickpeas",
+        ingredients: "Quinoa, chickpeas, tomatoes, cucumbers, olive oil, lemon.",
+        expertScores: { F1: 7, F2: 7, F3: 6, F4: 6, F5: 7, F6: 6, F7: 6, F8: 6, F9: 7, F10: 7 }
+      }
+    ];
+
+    let currentDishId = dishes[0].id;
+
+    function calculateHealthScore(scores){
+      let totalWeighted = 0;
+      for(const f of factors){
+        const value = scores[f.id] ?? 1;
+        const w = factorWeights[f.id] || 1;
+        totalWeighted += value * w;
+      }
+      const raw = (totalWeighted / maxWeighted) * 100;
+      return Math.round(raw);
+    }
+
+    function createDishListItem(dish){
+      const li = document.createElement("div");
+      li.className = "dish-item";
+      li.dataset.id = dish.id;
+
+      const name = document.createElement("div");
+      name.className = "dish-name";
+      name.textContent = dish.name;
+
+      const tags = document.createElement("div");
+      tags.className = "dish-tags";
+      tags.textContent = "Click to analyse";
+
+      li.appendChild(name);
+      li.appendChild(tags);
+
+      li.addEventListener("click", () => {
+        currentDishId = dish.id;
+        renderDishList();
+        renderDetail();
+      });
+
+      if(dish.id === currentDishId){
+        li.classList.add("active");
+      }
+
+      return li;
+    }
+
+    function renderDishList(){
+      const list = document.getElementById("dishList");
+      list.innerHTML = "";
+      const searchValue = document.getElementById("dishSearch").value.toLowerCase();
+      dishes
+        .filter(d => d.name.toLowerCase().includes(searchValue))
+        .forEach(dish => list.appendChild(createDishListItem(dish)));
+    }
+
+    function getDefaultStudentScores(){
+      const scores = {};
+      for(const f of factors){
+        scores[f.id] = 4; // neutral starting point
+      }
+      return scores;
+    }
+
+    function renderDetail(){
+      const detail = document.getElementById("detailContainer");
+      const dish = dishes.find(d => d.id === currentDishId);
+      if(!dish){
+        detail.innerHTML = "<p>Please choose a dish from the list.</p>";
+        return;
+      }
+
+      const studentScores = getDefaultStudentScores();
+      const teacherScores = dish.expertScores;
+
+      detail.innerHTML = "";
+
+      const header = document.createElement("div");
+      header.className = "detail-header";
+
+      const title = document.createElement("h2");
+      title.className = "detail-title";
+      title.textContent = dish.name;
+
+      const subtitle = document.createElement("p");
+      subtitle.className = "detail-subtitle";
+      subtitle.textContent = "Rate each factor, then click “Check my analysis” to see how close you are to the expert model.";
+      subtitle.title = "Értékeld az egyes szempontokat, majd hasonlítsd össze a szakértői pontszámmal!";
+
+      header.appendChild(title);
+      header.appendChild(subtitle);
+
+      const ingredientsBox = document.createElement("div");
+      ingredientsBox.className = "ingredients-box";
+      const ingLabel = document.createElement("div");
+      ingLabel.className = "ingredients-label";
+      ingLabel.textContent = "Main ingredients";
+      ingLabel.title = "Fő összetevők";
+      const ingText = document.createElement("div");
+      ingText.textContent = dish.ingredients;
+      ingredientsBox.appendChild(ingLabel);
+      ingredientsBox.appendChild(ingText);
+
+      const factorsGrid = document.createElement("div");
+      factorsGrid.className = "factors-grid";
+
+      for(const f of factors){
+        const row = document.createElement("div");
+        row.className = "factor-row";
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "factor-name";
+        name.textContent = f.name;
+        if(huFactorNames[f.id]){
+          name.title = huFactorNames[f.id];
+        }
+
+        const desc = document.createElement("div");
+        desc.className = "factor-desc";
+        desc.textContent = f.shortDesc;
+
+        left.appendChild(name);
+        left.appendChild(desc);
+
+        const middle = document.createElement("div");
+        middle.className = "factor-slider-wrapper";
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = "1";
+        slider.max = "7";
+        slider.step = "1";
+        slider.value = studentScores[f.id];
+        slider.className = "factor-slider";
+        slider.dataset.factorId = f.id;
+
+        const valueLabel = document.createElement("div");
+        valueLabel.className = "factor-value";
+        valueLabel.textContent = "Your score: " + slider.value + " / 7";
+        valueLabel.title = "A te pontszámod 1–7-ig";
+
+        const scaleLabel = document.createElement("div");
+        scaleLabel.className = "factor-scale";
+        scaleLabel.textContent = f.scaleHint;
+
+        slider.addEventListener("input", () => {
+          valueLabel.textContent = "Your score: " + slider.value + " / 7";
+        });
+
+        middle.appendChild(slider);
+        middle.appendChild(valueLabel);
+        middle.appendChild(scaleLabel);
+
+        row.appendChild(left);
+        row.appendChild(middle);
+
+        factorsGrid.appendChild(row);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.className = "btn btn-secondary";
+      resetBtn.textContent = "Reset (all = 4)";
+      resetBtn.title = "Visszaállítás: minden szempont 4 pontra";
+      resetBtn.addEventListener("click", () => {
+        const sliders = detail.querySelectorAll('input[type="range"]');
+        sliders.forEach(slider => {
+          slider.value = 4;
+          slider.dispatchEvent(new Event("input"));
+        });
+        const summaryContainer = detail.querySelector("#summaryContainer");
+        if(summaryContainer) summaryContainer.innerHTML = "";
+      });
+
+      const checkBtn = document.createElement("button");
+      checkBtn.className = "btn btn-primary";
+      checkBtn.textContent = "Check my analysis";
+      checkBtn.title = "Elemzés ellenőrzése, összehasonlítás a szakértői modellel";
+      actions.appendChild(resetBtn);
+      actions.appendChild(checkBtn);
+
+      const summaryContainer = document.createElement("div");
+      summaryContainer.id = "summaryContainer";
+
+      detail.appendChild(header);
+      detail.appendChild(ingredientsBox);
+      detail.appendChild(factorsGrid);
+      detail.appendChild(actions);
+      detail.appendChild(summaryContainer);
+
+      checkBtn.addEventListener("click", () => {
+        renderSummary(detail, dish);
+      });
+    }
+
+    function renderSummary(detailRoot, dish){
+      const summaryContainer = detailRoot.querySelector("#summaryContainer");
+      if(!summaryContainer) return;
+
+      const teacherScores = dish.expertScores;
+      const studentScores = {};
+      const sliders = detailRoot.querySelectorAll('input[type="range"]');
+      sliders.forEach(slider => {
+        const fid = slider.dataset.factorId;
+        studentScores[fid] = Number(slider.value);
+      });
+
+      const studentHealth = calculateHealthScore(studentScores);
+      const teacherHealth = calculateHealthScore(teacherScores);
+      const diffTotal = Math.abs(studentHealth - teacherHealth);
+
+      summaryContainer.innerHTML = "";
+
+      const totalCard = document.createElement("div");
+      totalCard.className = "summary-card";
+
+      const row1 = document.createElement("div");
+      row1.className = "summary-row";
+      const label1 = document.createElement("div");
+      label1.className = "summary-label";
+      label1.textContent = "Your score:";
+      label1.title = "A te összpontszámod";
+      const value1 = document.createElement("div");
+      value1.className = "summary-value-strong";
+      value1.textContent = studentHealth + " / 100";
+      row1.appendChild(label1);
+      row1.appendChild(value1);
+
+      const row2 = document.createElement("div");
+      row2.className = "summary-row";
+      const label2 = document.createElement("div");
+      label2.className = "summary-label";
+      label2.textContent = "Expert score:";
+      label2.title = "Szakértői / tanári modell pontszáma";
+      const value2 = document.createElement("div");
+      value2.textContent = teacherHealth + " / 100";
+      row2.appendChild(label2);
+      row2.appendChild(value2);
+
+      const bar = document.createElement("div");
+      bar.className = "summary-bar";
+      const fill = document.createElement("div");
+      fill.className = "summary-bar-fill";
+      fill.style.width = Math.max(4, studentHealth) + "%";
+      bar.appendChild(fill);
+
+      const comment = document.createElement("div");
+      comment.className = "summary-comment";
+      if(diffTotal <= 5){
+        comment.textContent = "Your overall analysis is very close to the expert score.";
+      } else if(diffTotal <= 15){
+        comment.textContent = "Your overall analysis is quite close, but there are some differences.";
+      } else {
+        comment.textContent = "Your overall analysis is very different. Look at the factors below.";
+      }
+
+      totalCard.appendChild(row1);
+      totalCard.appendChild(row2);
+      totalCard.appendChild(bar);
+      totalCard.appendChild(comment);
+
+      const tableCard = document.createElement("div");
+      tableCard.className = "summary-card";
+
+      const tableTitle = document.createElement("div");
+      tableTitle.style.fontWeight = "600";
+      tableTitle.style.marginBottom = "4px";
+      tableTitle.textContent = "Factor comparison";
+      tableTitle.title = "Szempontok összehasonlítása";
+
+      const tableHint = document.createElement("div");
+      tableHint.className = "hint";
+      tableHint.textContent = "Choose one factor where your score is very different. Talk to a partner: Do you agree with the expert? Why / why not?";
+      tableHint.title = "Válassz egy szempontot, ahol nagyon eltér a pontszám! Beszéljétek meg magyarul vagy angolul.";
+
+      const table = document.createElement("table");
+      table.className = "comparison-table";
+      const thead = document.createElement("thead");
+      thead.innerHTML = `
+        <tr>
+          <th>Factor</th>
+          <th>Your score</th>
+          <th>Expert</th>
+          <th>Difference</th>
+        </tr>
+      `;
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      for(const f of factors){
+        const tr = document.createElement("tr");
+
+        const studentValue = studentScores[f.id];
+        const teacherValue = teacherScores[f.id];
+        const diff = Math.abs(studentValue - teacherValue);
+
+        let statusText, statusClass;
+        if(diff === 0){
+          statusText = "exactly the same";
+          statusClass = "status-same";
+        } else if(diff === 1){
+          statusText = "almost the same";
+          statusClass = "status-close";
+        } else if(diff <= 3){
+          statusText = "a bit different";
+          statusClass = "status-medium";
+        } else {
+          statusText = "very different";
+          statusClass = "status-far";
+        }
+
+        const tdName = document.createElement("td");
+        tdName.textContent = f.name;
+        if(huFactorNames[f.id]){
+          tdName.title = huFactorNames[f.id];
+        }
+
+        const tdStudent = document.createElement("td");
+        tdStudent.textContent = studentValue + " / 7";
+
+        const tdTeacher = document.createElement("td");
+        tdTeacher.textContent = teacherValue + " / 7";
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge-status " + statusClass;
+        badge.textContent = statusText;
+        tdStatus.appendChild(badge);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdStudent);
+        tr.appendChild(tdTeacher);
+        tr.appendChild(tdStatus);
+
+        tbody.appendChild(tr);
+      }
+
+      table.appendChild(tbody);
+
+      tableCard.appendChild(tableTitle);
+      tableCard.appendChild(table);
+      tableCard.appendChild(tableHint);
+
+      summaryContainer.appendChild(totalCard);
+      summaryContainer.appendChild(tableCard);
+    }
+
+    // init
+    document.getElementById("dishSearch").addEventListener("input", renderDishList);
+    renderDishList();
+    renderDetail();
+  </script>
+</body>
+</html>
